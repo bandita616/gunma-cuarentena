@@ -49,10 +49,18 @@ Para que un mundo eterno no quede dominado por los más antiguos:
 | Lugar | **Un pueblo de monte de Gunma y sus alrededores** (Ikaho, ya estudiado en Kurogane, es el candidato) | Barrios, monte, bosque, campos y la carretera del puerto en poco espacio; relieve y uso del suelo reales |
 | Vehículos | **Sí, escasos y ruidosos** | Aparecen averiados; hay que repararlos y conseguir gasolina. Llevan mucha carga, pero el motor atrae infectados. Se aprovechan los coches de Kurogane |
 
+## Servidor y cuentas (14-12-2026)
+
+| Decisión | Elegido | Consecuencia |
+|---|---|---|
+| Mundos | **Varios** mundos de hasta 12 | Hace falta una **base de datos central** (cuentas, en qué mundo está cada personaje) además del guardado de cada mundo, y una lista de mundos para elegir |
+| Cuentas | **Google** | En Android, con la cuenta de Google del teléfono; en PC, inicio de sesión de Google en el navegador. El personaje no depende del dispositivo |
+| Presupuesto del servidor | **Se decide más adelante** | No bloquea los primeros pasos: se prueba en local (host y cliente en el mismo PC) |
+
 ## Pendiente de decidir
 
 1. El mundo: confirmar Ikaho y repartir las zonas (dónde se puede construir, dónde está el botín, dónde los infectados).
-2. Servidor y guardado: dónde vive el servidor, cuánto cuesta al mes, cómo se guarda el mundo.
+2. Servidor: presupuesto al mes y dónde se aloja (UDP en un VPS o WebSockets).
 3. Ver a través de las paredes: el servidor solo envía a cada jugador lo que su personaje puede ver.
 4. PC contra Android en el mismo mundo: apuntado y equidad.
 5. Teléfono de referencia y presupuesto de rendimiento.
