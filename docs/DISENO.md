@@ -26,7 +26,7 @@ La salida de la base a buscar provisiones es el momento de riesgo; volver a casa
 | Supervivencia | **Completa**: hambre, sed, heridas, frío, sueño, enfermedad y contagio por mordida | El invierno de Gunma importa; reutilizar las estaciones de Kurogane |
 | Tiempo | **Ciclo acelerado**: un día dura ~2 h reales (90 min de día, 30 de noche) | La noche es más peligrosa: más infectados, poca visión |
 
-### Defensa realista (propuesta, por confirmar)
+### Defensa realista (confirmado 14-12-2026)
 
 En lugar de proteger la base cuando no hay nadie:
 
@@ -34,16 +34,24 @@ En lugar de proteger la base cuando no hay nadie:
 - **Trampas y barricadas** que funcionan sin el dueño.
 - **Escondites**: alijos enterrados o escondidos que otros tienen que encontrar (aprovechar `Escondites` de Kurogane).
 
-### Desgaste del mundo (propuesta, por confirmar)
+### Desgaste del mundo (confirmado 14-12-2026)
 
 Para que un mundo eterno no quede dominado por los más antiguos:
 
 - Las construcciones **se deterioran** sin mantenimiento; una base abandonada acaba cayéndose y quedando saqueable.
 - Las provisiones de antes del brote (latas, medicinas) **se agotan** con los meses: hay que cultivar, cazar y fabricar.
 
+## El mundo (14-12-2026)
+
+| Decisión | Elegido | Consecuencia |
+|---|---|---|
+| Tamaño | **Unos 2×2 km** | A pie se cruza en ~30 min; cada grupo tiene su zona sin estar siempre encima de otro. Cabe sin carga por celdas |
+| Lugar | **Un pueblo de monte de Gunma y sus alrededores** (Ikaho, ya estudiado en Kurogane, es el candidato) | Barrios, monte, bosque, campos y la carretera del puerto en poco espacio; relieve y uso del suelo reales |
+| Vehículos | **Sí, escasos y ruidosos** | Aparecen averiados; hay que repararlos y conseguir gasolina. Llevan mucha carga, pero el motor atrae infectados. Se aprovechan los coches de Kurogane |
+
 ## Pendiente de decidir
 
-1. El mundo: qué parte de Gunma, tamaño, qué zonas (pueblo, monte, bosque) y qué se aprovecha del mapa de Kurogane.
+1. El mundo: confirmar Ikaho y repartir las zonas (dónde se puede construir, dónde está el botín, dónde los infectados).
 2. Servidor y guardado: dónde vive el servidor, cuánto cuesta al mes, cómo se guarda el mundo.
 3. Ver a través de las paredes: el servidor solo envía a cada jugador lo que su personaje puede ver.
 4. PC contra Android en el mismo mundo: apuntado y equidad.
