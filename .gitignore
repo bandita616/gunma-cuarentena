@@ -1,0 +1,76 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/Assets/Plugins/Editor/JetBrains*
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+# Temporales de la compilación de Android (CMake, GameActivity)
+/.utmp/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.unityproj
+*.booproj
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Android
+*.keystore
+*.jks
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Python (scripts de Blender)
+__pycache__/
+
+# Teselas de elevación del GSI (Tools/Horizonte/horizonte.mjs)
+Tools/Horizonte/cache/
+
+# Herramientas de Node (Tools/Web: horneado de láminas)
+node_modules/
+
+# Fuentes completas que descarga Tools/Web/recortar_fuentes.mjs (se sube solo el recorte)
+Tools/Web/fuentes_origen/
+
+# carpeta temporal del extractor de piezas de VRoid (ExtraerPiezasVroid)
+/Assets/Kurogane/_ImportarVRoid/
+/Assets/Kurogane/_ImportarVRoid.meta
+
+# Grabaciones con licencia (D60 S4, docs/sonidos-v1.html): no se suben, solo entran en el APK.
+# La lista, con la fuente y la licencia de cada una, en Tools/Sonido/grabaciones.md
+/Assets/Kurogane/Resources/Grabaciones/
+/Assets/Kurogane/Resources/Grabaciones.meta
+
+# Salidas del horneado de las pistas (14-12-2026): fuera de git porque cada horneado subía ~2 GB a LFS y se agotó el
+# cupo. Las hornea y guarda el carril A; los demás las copian con Tools/Horneado/traer.sh (ver su README).
+/Assets/Kurogane/Baked/Pista_*_Pista.asset
+/Assets/Kurogane/Baked/Pista_*_Pista.asset.meta
+/Assets/Kurogane/Baked/Pista_*_Dia/
+/Assets/Kurogane/Baked/Pista_*_Dia.meta
+/Assets/Kurogane/Scenes/Pista_*/
+/Assets/Kurogane/Scenes/Pista_*.meta
+!/Assets/Kurogane/Scenes/Pista_*.unity.meta
