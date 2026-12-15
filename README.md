@@ -1,10 +1,10 @@
 # Gunma Cuarentena (nombre provisional)
 
-Juego de supervivencia y sigilo con **vista cenital** y **PvPvE online**: varios grupos de jugadores entran a un
-pueblo de montaña de Gunma tomado por los infectados, buscan provisiones, fabrican lo que necesitan y tienen que
-salir vivos. Los infectados son una amenaza para todos; los otros jugadores pueden ser aliados o rivales.
+Juego de supervivencia y sigilo con **vista cenital** para **un jugador**, con historia por capítulos. El protagonista entra a un
+pueblo de montaña de Gunma tomado por los infectados, busca provisiones, fabrica lo que necesita y tiene que
+salir vivo.
 
-Aprovecha los recursos de **Kurogane Touge** (personajes VRoid, fauna, árboles, pueblos, noche y niebla).
+Usa como provisionales los recursos de **Kurogane Touge** (personajes VRoid, fauna, árboles, pueblos, noche y niebla), que se van sustituyendo por modelos propios hechos en Blender.
 
 Plataformas: **PC (Windows)** y **Android**. Motor: **Unity 6** (`6000.6.3f1`, la misma versión que Kurogane), URP.
 
@@ -19,8 +19,8 @@ Plataformas: **PC (Windows)** y **Android**. Motor: **Unity 6** (`6000.6.3f1`, l
 
 | Paquete | Para qué |
 |---|---|
-| Netcode for GameObjects | Sincronizar jugadores, infectados y objetos por red |
-| Unity Transport | El transporte de los paquetes de red (UDP, o WebSockets) |
+| Netcode for GameObjects | Red (aparcado: el juego es de un jugador por ahora) |
+| Unity Transport | Transporte de red (aparcado) |
 | AI Navigation | NavMesh: los infectados caminan esquivando paredes |
 | Input System | Teclado, ratón, mando y táctil |
 | URP | El render, igual que en Kurogane |
@@ -28,4 +28,4 @@ Plataformas: **PC (Windows)** y **Android**. Motor: **Unity 6** (`6000.6.3f1`, l
 
 ## Cómo se construye
 
-Paso a paso, aprendiendo en el proceso (ver `docs/PASOS.md`).
+Paso a paso, aprendiendo en el proceso: ver `docs/PLAN.md`. Diseño en `docs/DISENO.md`.
