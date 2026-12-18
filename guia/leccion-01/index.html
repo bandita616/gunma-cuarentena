@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primer proyecto en Unity</title>
+<meta name="claude:search" content="Lección interactiva en español para principiantes sobre cómo empezar un proyecto en Unity 6. Incluye una réplica simplificada del editor para explorar sus ventanas y un reto de clics, demostraciones sobre la posición de los objetos y los GUID, una lista de pasos con casillas, comandos de Git y un buscador de errores comunes. Tiene aspecto de manual de instrucciones técnico. Tutorial, curso, guía de desarrollo de videojuegos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Idea: manual de instrucciones de un juego. Papel frío, tinta azul noche, y la réplica del editor como
+   figura central con llamadas. El atrevimiento está en la réplica; el resto es sobrio y legible. */
+:root{
+  --paper:#eef1ef; --surface:#ffffff; --ink:#13202c; --ink-2:#4b5b69; --line:#c7cfce;
+  --accent:#1d4fd7; --mark:#ffcf33; --ok:#177a52; --bad:#c2362c;
+  --f-display:"Chakra Petch","Trebuchet MS",sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+  /* La réplica siempre es oscura, como el editor */
+  --u-bg:#1f1f1f; --u-panel:#383838; --u-head:#2b2b2b; --u-line:#191919; --u-text:#d4d4d4; --u-dim:#9a9a9a;
+  --u-sel:#2c5d87; --u-field:#2a2a2a; --u-orange:#ff8a1f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0f151b; --surface:#172029; --ink:#e7edf0; --ink-2:#a2b2be; --line:#2b3742;
+    --accent:#86a8ff; --mark:#ffcf33; --ok:#4fc796; --bad:#ff7b6e;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f151b; --surface:#172029; --ink:#e7edf0; --ink-2:#a2b2be; --line:#2b3742;
+  --accent:#86a8ff; --mark:#ffcf33; --ok:#4fc796; --bad:#ff7b6e;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--f-body)}
+.page{max-width:1080px;margin:0 auto;padding:28px 20px 80px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3.4vw,2rem);font-weight:600}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0;max-width:65ch}
+a{color:var(--accent)}
+code,kbd,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:color-mix(in srgb,var(--ink) 9%,transparent);padding:.1em .35em;border-radius:4px}
+kbd{display:inline-block;border:1px solid var(--ink-2);border-bottom-width:3px;border-radius:5px;padding:0 .4em;background:var(--surface);line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stack{display:flex;flex-direction:column;gap:14px}
+
+/* Cabecera */
+.eyebrow{font-family:var(--f-display);font-weight:600;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.head{display:flex;flex-direction:column;gap:16px;border-top:6px solid var(--ink);padding-top:18px}
+.lede{font-size:1.15rem;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:.74rem;border:1px solid var(--line);background:var(--surface);padding:3px 9px;border-radius:99px}
+.avance{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-size:.92rem}
+.meter{display:inline-block;width:120px;height:8px;background:var(--line);border-radius:9px;overflow:hidden;vertical-align:middle;margin-left:6px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+
+/* Bloques numerados: el número es el orden real de la lección */
+.bloque{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 18px}
+.num{font-family:var(--f-display);font-weight:700;font-size:2.2rem;line-height:1;color:var(--accent);border-top:3px solid var(--accent);padding-top:8px}
+.cuerpo{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:620px){.bloque{grid-template-columns:1fr}.num{font-size:1.5rem;width:54px}}
+.nota{border-left:4px solid var(--mark);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0}
+.nota strong{font-family:var(--f-display)}
+
+/* Término del glosario */
+.term{border-bottom:2px dotted var(--accent);cursor:help}
+#tip{position:absolute;z-index:20;max-width:280px;background:var(--ink);color:var(--paper);padding:10px 12px;border-radius:8px;font-size:.88rem;line-height:1.4;display:none;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
+#tip b{font-family:var(--f-display);display:block;margin-bottom:2px}
+
+/* Conmutadores */
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:9px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:var(--surface);padding:7px 16px;font-family:var(--f-display);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn{border:2px solid var(--ink);background:var(--surface);border-radius:9px;padding:7px 14px;font-family:var(--f-display);font-weight:600}
+.btn:hover{background:var(--mark);color:#13202c}
+
+/* ---------- Réplica del editor ---------- */
+.figura{display:flex;flex-direction:column;gap:12px}
+.unity-wrap{overflow-x:auto;border:2px solid var(--ink);border-radius:10px;background:var(--u-bg);box-shadow:8px 8px 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+.unity{min-width:700px;color:var(--u-text);font:12px/1.35 var(--f-body);display:grid;grid-template-rows:auto auto auto 252px 138px;user-select:none}
+.unity [data-zone]{cursor:pointer}
+.unity [data-zone]:hover:not(:has([data-zone]:hover)){outline:2px dashed var(--mark);outline-offset:-2px}
+.unity .picked{outline:2px solid var(--mark)!important;outline-offset:-2px}
+.unity .bien{animation:bien .7s}
+@keyframes bien{0%{box-shadow:inset 0 0 0 40px rgb(79 199 150 / .55)}100%{box-shadow:inset 0 0 0 40px rgb(79 199 150 / 0)}}
+@media (prefers-reduced-motion:reduce){.unity .bien{animation:none}.meter i{transition:none}}
+.u-title{background:#141414;padding:5px 10px;color:var(--u-dim);font-size:11px;display:flex;gap:8px;align-items:center}
+.u-title b{color:var(--u-text);font-weight:400}
+.u-menu{background:var(--u-head);padding:4px 10px;display:flex;gap:14px;border-bottom:1px solid var(--u-line)}
+.u-tool{background:var(--u-head);padding:4px;display:flex;justify-content:center;border-bottom:1px solid var(--u-line)}
+.u-play{display:flex;gap:1px;padding:2px}
+.u-play span{background:#4a4a4a;width:30px;height:20px;display:grid;place-items:center;font-size:10px}
+.u-play span:first-child{border-radius:3px 0 0 3px}.u-play span:last-child{border-radius:0 3px 3px 0}
+.u-main{display:grid;grid-template-columns:170px minmax(0,1fr) 220px;gap:2px;background:var(--u-line);min-height:0}
+.u-panel{background:var(--u-panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+.u-tab{background:var(--u-head);padding:4px 10px;font-size:11.5px;display:flex;gap:2px;border-bottom:1px solid var(--u-line)}
+.u-tab span{padding:1px 8px;border-radius:3px 3px 0 0}
+.u-tab .on{background:var(--u-panel);color:#fff}
+.u-body{padding:4px 0;overflow:auto;flex:1;min-height:0}
+.h-root{padding:2px 8px;color:#fff}
+.h-item{padding:2px 8px 2px 24px;white-space:nowrap}
+.h-item.sel{background:var(--u-sel);color:#fff}
+.h-item i{display:inline-block;width:9px;height:9px;border:1.5px solid #8fb4d8;margin-right:6px;vertical-align:-1px}
+.u-scene{background:linear-gradient(#7f93a8 0 38%,#5b5f63 38%);position:relative;flex:1;min-height:0}
+.u-scene svg{position:absolute;inset:0;width:100%;height:100%}
+.u-scene .obj{stroke:transparent;stroke-width:2.5}
+.u-scene .obj.sel{stroke:var(--u-orange)!important}
+.insp-name{display:flex;gap:6px;align-items:center;padding:4px 8px 6px;border-bottom:1px solid var(--u-line)}
+.insp-name b{background:var(--u-field);padding:1px 8px;border-radius:3px;font-weight:400;flex:1}
+.comp{border-bottom:1px solid var(--u-line)}
+.comp-h{padding:3px 8px;font-weight:700;color:#e6e6e6;display:flex;gap:6px}
+.comp-h::before{content:"▾";color:var(--u-dim)}
+.tr-row{display:grid;grid-template-columns:54px repeat(3,minmax(0,1fr));gap:3px;padding:1px 8px;align-items:center}
+.tr-row .f{background:var(--u-field);border-radius:3px;padding:1px 4px;display:flex;gap:4px;overflow:hidden}
+.tr-row .f em{font-style:normal;color:var(--u-dim)}
+.addc{margin:8px auto 4px;background:#585858;border-radius:3px;padding:3px 26px;width:max-content}
+.p-cols{display:grid;grid-template-columns:150px 1fr;height:100%}
+.p-tree{border-right:1px solid var(--u-line);padding:2px 0}
+.p-tree div,.p-files div{padding:1px 8px;white-space:nowrap}
+.p-tree .in1{padding-left:20px}.p-tree .in2{padding-left:32px}.p-tree .on{background:#4a4a4a}
+.p-files .crumb{color:var(--u-dim);border-bottom:1px solid var(--u-line);margin-bottom:2px}
+.c-msg{padding:3px 8px;border-bottom:1px solid var(--u-line);display:flex;gap:8px}
+.c-msg::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;margin-top:3px;background:#bdbdbd}
+.c-msg.w::before{background:#e8b400}.c-msg.e::before{background:#e0523f}
+.pie{font-size:.84rem;color:var(--ink-2)}
+
+.panel-info{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.panel-info h3{color:var(--accent)}
+.reto-barra{background:var(--ink);color:var(--paper);border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.reto-barra .q{font-family:var(--f-display);font-size:1.15rem;font-weight:600}
+.reto-barra .fb{min-height:1.5em;font-size:.95rem}
+.fb.ok{color:#7be0b3}.fb.no{color:#ffb0a6}
+[hidden]{display:none!important}
+
+/* Demo: el centro */
+.demo{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;align-items:center}
+@media (max-width:700px){.demo{grid-template-columns:1fr}}
+.demo svg{width:100%;height:auto;display:block}
+.demo input[type=range]{width:100%;accent-color:var(--accent)}
+.lectura{font-family:var(--f-mono);font-size:1.05rem}
+.estado{font-family:var(--f-display);font-weight:600;font-size:1.2rem}
+.estado.ok{color:var(--ok)}.estado.no{color:var(--bad)}
+
+/* Lista de pasos */
+.pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:p}
+.pasos li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.pasos input{width:22px;height:22px;margin-top:3px;accent-color:var(--ok)}
+.pasos label{font-family:var(--f-display);font-weight:600;font-size:1.05rem;cursor:pointer}
+.pasos .det{grid-column:2;display:flex;flex-direction:column;gap:6px;font-size:.95rem}
+.pasos li:has(input:checked){border-color:var(--ok)}
+.pasos li:has(input:checked) label{text-decoration:line-through;text-decoration-thickness:2px;color:var(--ink-2)}
+.ruta{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:var(--f-mono);font-size:.8rem}
+.ruta span{background:color-mix(in srgb,var(--accent) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);padding:1px 7px;border-radius:5px}
+.ruta span+span::before{content:"›";margin:0 6px 0 -3px;color:var(--ink-2)}
+
+/* Demo GUID */
+.guid{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.guid .acciones{display:flex;flex-wrap:wrap;gap:8px}
+.archivos{display:flex;flex-direction:column;gap:8px}
+.arch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border:1px dashed var(--line);border-radius:8px;padding:8px 12px;font-family:var(--f-mono);font-size:.82rem}
+.arch .g{color:var(--accent);font-weight:600}
+.arch.nuevo{border-color:var(--bad);border-style:solid}
+.ref{border-radius:8px;padding:10px 14px;font-weight:700}
+.ref.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface));color:var(--ok)}
+.ref.no{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad)}
+
+/* Terminal */
+.term-box{background:#11171d;color:#d7e0e6;border-radius:10px;padding:14px 16px;font-family:var(--f-mono);font-size:.84rem;overflow-x:auto;line-height:1.5}
+.term-box .c{color:#7f93a3}.term-box .g{color:#7be0b3}.term-box .r{color:#ffb0a6}
+.cmd{display:flex;gap:8px;align-items:center;background:#11171d;color:#d7e0e6;border-radius:8px;padding:6px 6px 6px 14px;font-family:var(--f-mono);font-size:.84rem}
+.cmd code{background:none;flex:1;overflow-x:auto;white-space:nowrap;padding:0;font-size:1em}
+.cmd button{border:1px solid #4a5a68;background:#1c2630;color:#d7e0e6;border-radius:6px;padding:3px 10px;font-size:.78rem;flex:none}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.check{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.titulo-demo{font-family:var(--f-mono);font-size:.82rem;background:#141414;color:#d4d4d4;padding:6px 10px;border-radius:6px}
+
+/* Síntomas */
+#buscar-sintoma{width:100%;max-width:460px;font:inherit;padding:10px 14px;border:2px solid var(--ink);border-radius:9px;background:var(--surface);color:var(--ink)}
+.sintomas{display:flex;flex-direction:column;gap:8px}
+.sintomas details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+.sintomas summary{font-family:var(--f-display);font-weight:600;padding:12px 0;cursor:pointer}
+.sintomas .in{padding:0 0 14px;display:flex;flex-direction:column;gap:8px;font-size:.96rem}
+.sintomas ol{margin:0;padding-left:20px;max-width:65ch}
+.et{font-family:var(--f-display);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.fin{border-top:6px solid var(--ink);padding-top:18px;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="head">
+  <div class="eyebrow">Guía · Hacer un videojuego desde cero · Lección piloto</div>
+  <h1>Tu primer proyecto en Unity</h1>
+  <p class="lede">Conoce las ventanas del editor, monta una escena de prueba con suelo, paredes y un jugador, y súbela a Git sin romper nada. Los errores que aparecen aquí son reales: le pasaron a quien escribió la guía.</p>
+  <div class="chips"><span class="chip">Carril: editor de Unity</span><span class="chip">Unity 6.6</span><span class="chip">Nivel: desde cero</span><span class="chip">40 min</span></div>
+  <div class="avance" aria-live="polite">
+    <span>Pasos en Unity: <b id="av-pasos">0 de 8</b><span class="meter"><i id="m-pasos"></i></span></span>
+    <span>Reto de clics: <b id="av-reto">sin hacer</b></span>
+  </div>
+</header>
+
+<!-- 01 -->
+<section class="bloque" aria-labelledby="t1">
+  <div class="num">01</div>
+  <div class="cuerpo">
+    <h2 id="t1">Conoce el editor antes de tocarlo</h2>
+    <p>Esta es una réplica simplificada de Unity. Los nombres están en inglés porque así salen en el programa. Toca cualquier parte para saber qué es; después pasa al reto y demuestra dónde harías clic.</p>
+    <div class="seg" role="group" aria-label="Modo de la réplica">
+      <button type="button" id="modo-explorar" aria-pressed="true">Explorar</button>
+      <button type="button" id="modo-reto" aria-pressed="false">Reto de 8 clics</button>
+    </div>
+
+    <div class="reto-barra" id="reto-barra" hidden>
+      <div class="et" style="color:#a2b2be" id="reto-n">Pregunta 1 de 8</div>
+      <div class="q" id="reto-q"></div>
+      <div class="fb" id="reto-fb" aria-live="polite"></div>
+      <div><button type="button" class="btn" id="reto-reiniciar" style="color:#13202c">Empezar de nuevo</button></div>
+    </div>
+
+    <div class="figura">
+      <div class="unity-wrap">
+        <div class="unity" id="unity">
+          <div class="u-title" data-zone="titlebar" tabindex="0" role="button"><span>◆</span><b>mi-juego - Prueba* - Windows, Mac, Linux - Unity 6.6</b></div>
+          <div class="u-menu" data-zone="menubar" tabindex="0" role="button"><span>File</span><span>Edit</span><span>Assets</span><span>GameObject</span><span>Component</span><span>Window</span><span>Help</span></div>
+          <div class="u-tool"><div class="u-play" data-zone="play" tabindex="0" role="button" aria-label="Play, Pause, Step"><span>▶</span><span>❚❚</span><span>▶❚</span></div></div>
+
+          <div class="u-main">
+            <div class="u-panel" data-zone="hierarchy">
+              <div class="u-tab"><span class="on">Hierarchy</span></div>
+              <div class="u-body" id="h-list"></div>
+            </div>
+            <div class="u-panel" data-zone="scene" tabindex="0" role="button">
+              <div class="u-tab"><span class="on"># Scene</span><span>Game</span></div>
+              <div class="u-scene">
+                <svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <polygon id="s-Plane" class="obj" points="40,215 360,215 290,112 110,112" fill="#74787c"/>
+                  <polygon id="s-Cube" class="obj" points="110,112 290,112 290,84 110,84" fill="#8f959b"/>
+                  <polygon id="s-Cube-2" class="obj" points="40,215 110,112 110,84 40,170" fill="#7c8288"/>
+                  <polygon id="s-Cube-1" class="obj" points="360,215 290,112 290,84 360,170" fill="#a0a6ac"/>
+                  <ellipse cx="200" cy="178" rx="16" ry="5" fill="#000" opacity=".28"/>
+                  <rect id="s-Jugador" class="obj" x="189" y="92" width="22" height="50" rx="11" fill="#d0d5d9"/>
+                  <g id="s-Directional-Light" class="obj" fill="none" style="stroke:#ffe27a;stroke-width:1.5"><circle cx="70" cy="40" r="6"/><path d="M70 28v-6M70 58v-6M58 40h-6M88 40h-6M61 31l-4-4M79 31l4-4M61 49l-4 4M79 49l4 4"/></g>
+                  <g id="s-Main-Camera" class="obj" fill="#e8e8e8"><rect x="318" y="34" width="20" height="13" rx="2"/><polygon points="338,38 347,33 347,48 338,43"/></g>
+                  <g stroke-width="2"><path d="M368 30h14" stroke="#e0523f"/><path d="M368 30v-14" stroke="#7bd33c"/><path d="M368 30l-9 8" stroke="#3c8ee0"/></g>
+                </svg>
+              </div>
+            </div>
+            <div class="u-panel" data-zone="inspector">
+              <div class="u-tab"><span class="on">Inspector</span></div>
+              <div class="u-body" id="insp"></div>
+            </div>
+          </div>
+
+          <div class="u-panel">
+            <div class="u-tab"><span id="tab-project" class="on" data-zone="project" tabindex="0" role="button">Project</span><span id="tab-console" data-zone="console" tabindex="0" role="button">Console</span></div>
+            <div class="u-body" id="abajo" style="padding:0"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pie">Réplica dibujada para aprender; no es el programa real. En el celular, desliza la figura hacia los lados.</div>
+    </div>
+
+    <div class="panel-info" id="info" aria-live="polite">
+      <h3 id="info-t">Toca una parte de la réplica</h3>
+      <p id="info-d">Empieza por los objetos de la lista de la izquierda: al elegir uno, cambian la vista del centro y el panel de la derecha.</p>
+      <p class="pie" id="info-x"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="bloque" aria-labelledby="t2">
+  <div class="num">02</div>
+  <div class="cuerpo">
+    <h2 id="t2">La posición de un objeto es la de su centro</h2>
+    <p>Este es el primer tropiezo de casi todo el mundo. En Unity, la <b>Position</b> de un cubo o una cápsula marca su centro, no sus pies. Mueve la altura y busca el valor que lo deja apoyado en el suelo.</p>
+    <div class="demo">
+      <svg viewBox="0 0 320 300" role="img" aria-label="Vista lateral de un objeto sobre el suelo">
+        <g font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor" stroke="currentColor">
+          <path d="M40 30V260" stroke-width="1" opacity=".4"/>
+          <g stroke-width="1" opacity=".6"><path d="M34 260h12M34 200h12M34 140h12M34 80h12"/></g>
+          <g stroke="none"><text x="6" y="264">0 m</text><text x="6" y="204">1 m</text><text x="6" y="144">2 m</text><text x="6" y="84">3 m</text></g>
+        </g>
+        <rect id="d-obj" x="150" y="80" width="60" height="120" rx="30" fill="var(--accent)" opacity=".85"/>
+        <rect x="46" y="260" width="268" height="40" fill="var(--surface)" opacity=".78"/>
+        <path d="M46 260H314" stroke="currentColor" stroke-width="3"/>
+        <g stroke="currentColor" stroke-width="1" opacity=".35"><path d="M60 260l-12 14M90 260l-12 14M120 260l-12 14M150 260l-12 14M180 260l-12 14M210 260l-12 14M240 260l-12 14M270 260l-12 14M300 260l-12 14"/></g>
+        <path id="d-linea" d="M46 140H180" stroke="var(--mark)" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle id="d-centro" cx="180" cy="140" r="6" fill="var(--mark)" stroke="#13202c" stroke-width="2"/>
+      </svg>
+      <div class="stack">
+        <div class="seg" role="group" aria-label="Objeto">
+          <button type="button" id="d-capsula" aria-pressed="true">Cápsula de 2 m</button>
+          <button type="button" id="d-cubo" aria-pressed="false">Cubo de 1 m</button>
+        </div>
+        <label for="d-y">Position Y</label>
+        <input type="range" id="d-y" min="0" max="2.5" step="0.05" value="2.4">
+        <div class="lectura">Y = <span id="d-val">2.40</span></div>
+        <div class="estado" id="d-estado" aria-live="polite"></div>
+        <p class="pie" id="d-regla"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="bloque" aria-labelledby="t3">
+  <div class="num">03</div>
+  <div class="cuerpo">
+    <h2 id="t3">Hazlo en Unity</h2>
+    <p>Ahora en el programa de verdad. Marca cada paso cuando lo termines; tu avance se guarda en este navegador. Aquí la carpeta del juego se llama <code>MiJuego</code>: usa el nombre del tuyo.</p>
+    <ol class="pasos" id="pasos">
+      <li><input type="checkbox" id="p1"><label for="p1">Crea las carpetas del juego</label>
+        <div class="det"><div class="ruta"><span>Project</span><span>clic derecho</span><span>Create</span><span>Folder</span></div>
+        <p>Dentro de <code>Assets</code> crea <code>MiJuego</code>, y dentro <code>Ajustes</code>, <code>Escenas</code> y <code>Scripts</code>. Todo lo tuyo vive en una sola carpeta; lo que queda fuera es de Unity o de paquetes.</p></div></li>
+      <li><input type="checkbox" id="p2"><label for="p2">Crea el asset de URP</label>
+        <div class="det"><div class="ruta"><span>Ajustes</span><span>clic derecho</span><span>Create</span><span>Rendering</span><span>URP Asset (with Universal Renderer)</span></div>
+        <p>Aparecen dos archivos. Renómbralos con <kbd>F2</kbd> a <code>URP_PC</code> y <code>URP_Renderer</code>. <span class="term" data-term="urp">URP</span> es el sistema que dibuja el juego; el primero define la calidad y el segundo, cómo se dibuja.</p></div></li>
+      <li><input type="checkbox" id="p3"><label for="p3">Activa URP en el proyecto</label>
+        <div class="det"><div class="ruta"><span>Edit</span><span>Project Settings</span><span>Graphics</span><span>Default Render Pipeline</span></div>
+        <p>Arrastra <code>URP_PC</code> a ese campo. Está <b>arriba del todo</b> de la página. No lo confundas con <i>Volume › Default Profile</i>, que está más abajo y no lo acepta.</p></div></li>
+      <li><input type="checkbox" id="p4"><label for="p4">Crea la escena y guárdala enseguida</label>
+        <div class="det"><div class="ruta"><span>File</span><span>New Scene</span><span>Basic</span></div><div class="ruta"><span>File</span><span>Save As…</span><span>Assets/MiJuego/Escenas</span><span>Prueba</span></div>
+        <p>Una <span class="term" data-term="escena">escena</span> nueva solo existe en la memoria de Unity hasta que la guardas. Hazlo antes de añadir nada.</p></div></li>
+      <li><input type="checkbox" id="p5"><label for="p5">Pon el suelo</label>
+        <div class="det"><div class="ruta"><span>Hierarchy</span><span>+</span><span>3D Object</span><span>Plane</span></div>
+        <p>En el Inspector, <b>Scale</b> = 5, 1, 5. Un Plane mide 10 m; así tienes 50 × 50 m.</p></div></li>
+      <li><input type="checkbox" id="p6"><label for="p6">Levanta tres paredes</label>
+        <div class="det"><div class="ruta"><span>Hierarchy</span><span>+</span><span>3D Object</span><span>Cube</span></div>
+        <p>A cada cubo: <b>Position Y</b> = 1 y <b>Scale</b> = 12, 2, 0.5. Colócalos con Position X y Z; para girar uno, <b>Rotation Y</b> = 90.</p></div></li>
+      <li><input type="checkbox" id="p7"><label for="p7">Crea al jugador</label>
+        <div class="det"><div class="ruta"><span>Hierarchy</span><span>+</span><span>3D Object</span><span>Capsule</span></div>
+        <p>Llámalo <code>Jugador</code> y ponle <b>Position Y</b> = 1. Quita su <i>Capsule Collider</i> (los tres puntos del componente › <i>Remove Component</i>) y pulsa <i>Add Component</i> › <b>Character Controller</b>. El Character Controller ya es un colisionador; con los dos, el personaje choca consigo mismo.</p></div></li>
+      <li><input type="checkbox" id="p8"><label for="p8">Guarda la escena</label>
+        <div class="det"><p>Pulsa <kbd>Ctrl</kbd> + <kbd>S</kbd>. <i>File › Save Project</i> guarda ajustes, no escenas.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="bloque" aria-labelledby="t4">
+  <div class="num">04</div>
+  <div class="cuerpo">
+    <h2 id="t4">Mover no es lo mismo que copiar</h2>
+    <p>Unity no reconoce un archivo por su nombre ni por su carpeta. Lo reconoce por su <span class="term" data-term="guid">GUID</span>, un identificador guardado en el archivo <span class="term" data-term="meta">.meta</span> que lo acompaña. Prueba las dos maneras de «llevar» <code>URP_PC</code> a la carpeta <code>Ajustes</code>.</p>
+    <div class="guid">
+      <div class="acciones">
+        <button type="button" class="btn" id="g-mover">Arrastrarlo dentro de Unity</button>
+        <button type="button" class="btn" id="g-copiar">Copiarlo en el Explorador</button>
+        <button type="button" class="btn" id="g-borrar" hidden>Ahora borrar el original</button>
+        <button type="button" class="btn" id="g-reset">Reiniciar</button>
+      </div>
+      <div class="archivos" id="g-archivos"></div>
+      <div class="ref" id="g-ref" aria-live="polite"></div>
+      <p id="g-texto"></p>
+    </div>
+    <div class="nota"><strong>Regla de oro.</strong> Mueve y renombra siempre dentro de Unity, en la ventana Project. Nunca en el Explorador de Windows.</div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="bloque" aria-labelledby="t5">
+  <div class="num">05</div>
+  <div class="cuerpo">
+    <h2 id="t5">Compruébalo y súbelo a Git</h2>
+    <div class="checks">
+      <div class="check"><h3>El título de la ventana</h3>
+        <div class="titulo-demo">mi-juego - Prueba - Unity 6.6</div>
+        <p class="pie">Debe decir el nombre de tu escena, sin asterisco. <code>Untitled</code> o un <code>*</code> significan que hay algo sin guardar.</p></div>
+      <div class="check"><h3>Nada se ve rosa</h3>
+        <p class="pie">El rosa es una alarma: Unity no puede dibujar ese material. Si aparece, mira el buscador de abajo.</p></div>
+      <div class="check"><h3>Git ve la escena</h3>
+        <p class="pie">Antes de cada <span class="term" data-term="commit">commit</span>, lee <code>git status</code> y busca el archivo que esperas. El mensaje de un commit es texto libre: Git no comprueba que sea verdad.</p></div>
+    </div>
+    <p>En una terminal, dentro de la carpeta del proyecto:</p>
+    <div class="stack">
+      <div class="cmd"><code>git status</code><button type="button" data-copy>Copiar</button></div>
+      <div class="term-box"><span class="c">Untracked files:</span><br><span class="r">&nbsp;&nbsp;Assets/MiJuego/Escenas/Prueba.unity</span><br><span class="r">&nbsp;&nbsp;Assets/MiJuego/Escenas/Prueba.unity.meta</span><br><span class="c"># La escena y su .meta van siempre juntos.</span></div>
+      <div class="cmd"><code>git add Assets ProjectSettings Packages</code><button type="button" data-copy>Copiar</button></div>
+      <div class="cmd"><code>git commit -m "feat(escena): agrega la escena de prueba"</code><button type="button" data-copy>Copiar</button></div>
+      <div class="cmd"><code>git push</code><button type="button" data-copy>Copiar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="bloque" aria-labelledby="t6">
+  <div class="num">06</div>
+  <div class="cuerpo">
+    <h2 id="t6">Si algo falla</h2>
+    <p>Escribe lo que ves en pantalla. Cada ficha explica la causa antes que la solución, para que la próxima vez lo reconozcas.</p>
+    <label for="buscar-sintoma" class="et">Buscar por síntoma</label>
+    <input type="search" id="buscar-sintoma" placeholder="rosa, untitled, safe mode, commit…" autocomplete="off">
+    <div class="sintomas" id="sintomas"></div>
+    <p class="pie" id="sin-resultados" hidden>Ningún síntoma coincide. Prueba con otra palabra de lo que ves en pantalla.</p>
+    <div class="nota"><strong>Lee la ruta del error.</strong> Si empieza por <code>Assets/MiJuego/</code>, el fallo es tuyo. Si es <code>Library/PackageCache/</code>, es de un paquete. Si es <code>UnityEditor…</code>, es del editor.</div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="bloque" aria-labelledby="t7">
+  <div class="num">07</div>
+  <div class="cuerpo">
+    <h2 id="t7">Para pensar</h2>
+    <p>¿Por qué crees que Unity identifica los archivos por un GUID y no por su ruta? Piénsalo un minuto antes de abrir la respuesta.</p>
+    <details class="nota"><summary style="cursor:pointer;font-family:var(--f-display);font-weight:600">Ver una respuesta</summary>
+      <p style="margin-top:8px">Porque las rutas cambian todo el tiempo: reorganizas carpetas y renombras archivos. Si las referencias dependieran de la ruta, cada reorganización rompería escenas, materiales y ajustes. Con el GUID, el archivo puede cambiar de nombre y de sitio, y todo lo que lo usa lo sigue encontrando.</p></details>
+  </div>
+</section>
+
+<footer class="fin">
+  <div class="eyebrow">Siguiente lección</div>
+  <h2>Un jugador que se mueve</h2>
+  <p>Tu primer script: mover al Jugador con el teclado, hacer que mire al ratón y seguirlo con una cámara desde arriba.</p>
+</footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+
+/* ---------- Réplica: datos ---------- */
+const OBJETOS = [
+  { n: 'Main Camera', p: [0, 1, -10], r: [0, 0, 0], s: [1, 1, 1], c: ['Camera', 'Audio Listener'] },
+  { n: 'Directional Light', p: [0, 3, 0], r: [50, -30, 0], s: [1, 1, 1], c: ['Light'] },
+  { n: 'Plane', p: [0, 0, 0], r: [0, 0, 0], s: [5, 1, 5], c: ['Mesh Renderer', 'Mesh Collider'] },
+  { n: 'Cube', p: [0, 1, 6], r: [0, 0, 0], s: [12, 2, 0.5], c: ['Mesh Renderer', 'Box Collider'] },
+  { n: 'Cube (1)', p: [6, 1, 0], r: [0, 90, 0], s: [12, 2, 0.5], c: ['Mesh Renderer', 'Box Collider'] },
+  { n: 'Cube (2)', p: [-6, 1, 0], r: [0, 90, 0], s: [12, 2, 0.5], c: ['Mesh Renderer', 'Box Collider'] },
+  { n: 'Jugador', p: [0, 2.38, 0], r: [0, 0, 0], s: [1, 1, 1], c: ['Mesh Renderer', 'Character Controller'] },
+];
+const ZONAS = {
+  titlebar: ['Barra de título', 'Dice el proyecto y la escena abierta. Un asterisco (*) al final del nombre significa que hay cambios sin guardar. Si pone Untitled, la escena nunca se ha guardado en un archivo.', 'Guardar la escena: Ctrl + S'],
+  menubar: ['Menús', 'Desde aquí se abre todo lo demás. Los que más usarás: File para guardar, Edit › Project Settings para los ajustes del proyecto y Window para reabrir un panel que hayas cerrado.', 'Si se desordenan los paneles: Layout › Default, arriba a la derecha'],
+  play: ['Play, Pause y Step', 'Play arranca el juego dentro del editor. Mientras está en Play, cualquier cambio que hagas en la escena se pierde al parar: es para probar, no para construir.', 'Play: Ctrl + P'],
+  hierarchy: ['Hierarchy', 'La lista de todos los objetos que hay en la escena abierta. Aquí seleccionas, renombras y creas objetos con el botón +.', 'Abrirla: Window › General › Hierarchy, o Ctrl + 4'],
+  hitem: ['Un objeto (GameObject)', 'Cada línea es un objeto de la escena. Al seleccionarlo se resalta en la vista Scene y el Inspector muestra sus componentes. Un objeto por sí solo no hace nada: lo que hace depende de sus componentes.', 'Renombrar: F2'],
+  scene: ['Vista Scene', 'Donde colocas los objetos. No es lo que verá el jugador: eso es la pestaña Game, que muestra lo que ve la cámara.', 'Mover: W · Rotar: E · Escalar: R · Volar: clic derecho + W A S D'],
+  inspector: ['Inspector', 'Muestra los componentes del objeto seleccionado y deja cambiar sus valores. Si no hay nada seleccionado, está vacío.', 'Abrirlo: Ctrl + 3'],
+  transform: ['Transform', 'El componente que todo objeto tiene: dónde está (Position), cómo está girado (Rotation) y su tamaño (Scale). Cada fila tiene X, Y y Z. La Y es la altura.', 'Arrastra sobre la letra X, Y o Z para cambiar el valor poco a poco'],
+  posy: ['Position Y', 'La altura del objeto. Ojo: es la altura de su centro, no de su base. Este Jugador tiene 2.38 y por eso flota en la vista Scene; una cápsula de 2 m se apoya en el suelo con Y = 1.', 'Doble clic en la casilla, escribe el número y pulsa Enter'],
+  component: ['Un componente', 'Una pieza de comportamiento. El Mesh Renderer hace que el objeto se vea; un Collider, que choque; un script tuyo, que haga lo que programes. Se quitan con los tres puntos de su cabecera.', ''],
+  addcomp: ['Add Component', 'Añade un componente al objeto seleccionado. Escribe su nombre en el buscador que aparece, por ejemplo Character Controller.', ''],
+  project: ['Project', 'Los archivos del proyecto, tal como están en el disco. Aquí creas carpetas, mueves y renombras. Hazlo siempre aquí y no en el Explorador de Windows, para que cada archivo conserve su .meta.', 'Abrirla: Ctrl + 5'],
+  console: ['Console', 'Los mensajes de Unity y de tu código. Rojo es un error, amarillo un aviso, gris información. Lee siempre la ruta del archivo: te dice si el fallo es tuyo, de un paquete o del editor.', 'Abrirla: Ctrl + Shift + C'],
+};
+let seleccion = 'Jugador', abajoTab = 'project';
+
+function num(v) { return String(v); }
+function pintarJerarquia() {
+  $('h-list').innerHTML = '<div class="h-root">▾ ◆ Prueba*</div>' + OBJETOS.map(o =>
+    `<div class="h-item${o.n === seleccion ? ' sel' : ''}" data-zone="hitem" data-obj="${o.n}" tabindex="0" role="button"><i></i>${o.n}</div>`).join('');
+  document.querySelectorAll('.u-scene .obj').forEach(e => e.classList.remove('sel'));
+  const s = $('s-' + seleccion.replace(/[ ()]+/g, '-').replace(/-$/, ''));
+  if (s) s.classList.add('sel');
+}
+function fila(nombre, v, zonaY) {
+  const ejes = ['X', 'Y', 'Z'];
+  return `<div class="tr-row"><span>${nombre}</span>` + v.map((x, i) =>
+    `<span class="f"${i === 1 && zonaY ? ' data-zone="posy" tabindex="0" role="button"' : ''}><em>${ejes[i]}</em>${num(x)}</span>`).join('') + '</div>';
+}
+function pintarInspector() {
+  const o = OBJETOS.find(x => x.n === seleccion);
+  $('insp').innerHTML = `<div class="insp-name">☑ <b>${o.n}</b></div>
+    <div class="comp" data-zone="transform" tabindex="0" role="button"><div class="comp-h">Transform</div>
+      ${fila('Position', o.p, true)}${fila('Rotation', o.r)}${fila('Scale', o.s)}<div style="height:5px"></div></div>` +
+    o.c.map(c => `<div class="comp" data-zone="component" tabindex="0" role="button"><div class="comp-h">${c}</div></div>`).join('') +
+    `<div class="addc" data-zone="addcomp" tabindex="0" role="button">Add Component</div>`;
+}
+function pintarAbajo() {
+  $('tab-project').classList.toggle('on', abajoTab === 'project');
+  $('tab-console').classList.toggle('on', abajoTab === 'console');
+  $('abajo').innerHTML = abajoTab === 'project'
+    ? `<div class="p-cols" data-zone="project"><div class="p-tree"><div>▾ Assets</div><div class="in1">▾ MiJuego</div><div class="in2 on">Ajustes</div><div class="in2">Escenas</div><div class="in2">Scripts</div><div>▸ Packages</div></div>
+       <div class="p-files"><div class="crumb">Assets › MiJuego › Ajustes</div><div>◉ DefaultVolumeProfile</div><div>◉ UniversalRenderPipelineGlobalSettings</div><div>◉ URP_PC</div><div>◉ URP_Renderer</div></div></div>`
+    : `<div data-zone="console"><div class="c-msg">Escena de prueba ordenada. Guárdala con Ctrl+S.</div>
+       <div class="c-msg w">El Jugador tenía un CapsuleCollider y lo he quitado.</div>
+       <div class="c-msg e">Assets/MiJuego/Scripts/Jugador.cs(24,13): error CS1002: ; expected</div></div>`;
+}
+function pintarTodo() { pintarJerarquia(); pintarInspector(); pintarAbajo(); }
+
+/* ---------- Modos: explorar y reto ---------- */
+const RETO = [
+  { q: 'Quieres saber qué objetos hay en la escena. ¿Qué panel miras?', ok: ['hierarchy', 'hitem'], bien: 'La Hierarchy lista todo lo que hay en la escena abierta.' },
+  { q: 'Selecciona al Jugador.', ok: ['hitem'], obj: 'Jugador', bien: 'Al seleccionarlo, el Inspector muestra sus componentes.' },
+  { q: 'El Jugador flota en el aire. Haz clic en la casilla que cambia su altura.', ok: ['posy'], bien: 'Position Y es la altura. Para una cápsula de 2 m, el valor correcto es 1.' },
+  { q: 'Quieres que el Jugador choque con las paredes. ¿Dónde le añades un Character Controller?', ok: ['addcomp'], bien: 'Add Component abre un buscador de componentes.' },
+  { q: 'Unity avisa de que hay un error. ¿Dónde lo lees?', ok: ['console'], bien: 'En la Console. Fíjate en la ruta del archivo de cada error.' },
+  { q: '¿Dónde ves si la escena tiene cambios sin guardar?', ok: ['titlebar'], bien: 'El asterisco junto al nombre de la escena lo delata.' },
+  { q: 'Quieres mover URP_PC a otra carpeta sin romper nada. ¿En qué ventana lo arrastras?', ok: ['project'], bien: 'En Project, dentro de Unity, para que conserve su GUID.' },
+  { q: 'Todo listo. ¿Dónde pulsas para probar el juego?', ok: ['play'], bien: 'Play. Recuerda: lo que cambies en Play se pierde al parar.' },
+];
+let modo = 'explorar', paso = 0, fallos = 0;
+
+function mostrarInfo(z) {
+  const d = ZONAS[z]; if (!d) return;
+  $('info-t').textContent = d[0]; $('info-d').textContent = d[1]; $('info-x').textContent = d[2];
+}
+function pintarReto() {
+  const fin = paso >= RETO.length;
+  $('reto-n').textContent = fin ? 'Reto terminado' : `Pregunta ${paso + 1} de ${RETO.length}`;
+  $('reto-q').textContent = fin
+    ? (fallos === 0 ? 'Ocho de ocho sin un solo fallo. Ya te orientas en el editor.' : `Lo completaste con ${fallos} ${fallos === 1 ? 'clic fallado' : 'clics fallados'}. Repítelo hasta hacerlo limpio.`)
+    : RETO[paso].q;
+}
+function resultadoReto() {
+  const r = leer('guia-l1-reto', null);
+  $('av-reto').textContent = r == null ? 'sin hacer' : (r === 0 ? 'completado sin fallos' : `completado, mejor marca ${r} ${r === 1 ? 'fallo' : 'fallos'}`);
+}
+function ponerModo(m) {
+  modo = m;
+  $('modo-explorar').setAttribute('aria-pressed', m === 'explorar');
+  $('modo-reto').setAttribute('aria-pressed', m === 'reto');
+  $('reto-barra').hidden = m !== 'reto';
+  $('info').hidden = m === 'reto';
+  document.querySelectorAll('.unity .picked').forEach(e => e.classList.remove('picked'));
+  if (m === 'reto') { paso = 0; fallos = 0; $('reto-fb').textContent = ''; $('reto-fb').className = 'fb'; pintarReto(); }
+}
+function alPulsar(el) {
+  // Cadena de zonas, de la más concreta a la más general
+  const cadena = []; let n = el;
+  while (n && n !== $('unity')) { if (n.dataset && n.dataset.zone) cadena.push(n); n = n.parentElement; }
+  if (!cadena.length) return;
+  const zonaEl = cadena[0], zona = zonaEl.dataset.zone, objeto = zonaEl.dataset.obj;
+
+  if (modo === 'reto' && paso < RETO.length) {
+    const r = RETO[paso];
+    const acierto = cadena.some(c => r.ok.includes(c.dataset.zone)) && (!r.obj || objeto === r.obj);
+    const fb = $('reto-fb');
+    if (acierto) {
+      if (objeto) { seleccion = objeto; }
+      if (zona === 'console' || zona === 'project') abajoTab = zona;
+      pintarTodo();
+      const marca = zona === 'hitem' ? document.querySelector(`.h-item[data-obj="${seleccion}"]`) : document.querySelector(`.unity [data-zone="${zona}"]`);
+      if (marca) { marca.classList.add('bien'); setTimeout(() => marca.classList.remove('bien'), 800); }
+      fb.className = 'fb ok'; fb.textContent = 'Correcto. ' + r.bien;
+      paso++;
+      if (paso >= RETO.length) { const m = leer('guia-l1-reto', null); if (m == null || fallos < m) guardar('guia-l1-reto', fallos); resultadoReto(); }
+      pintarReto();
+    } else {
+      fallos++;
+      const nombre = r.obj && zona === 'hitem' ? `el objeto ${objeto}` : ZONAS[zona][0];
+      fb.className = 'fb no'; fb.textContent = `Ahí no: eso es ${nombre}. Vuelve a intentarlo.`;
+    }
+    return;
+  }
+  // Explorar
+  if (objeto) { seleccion = objeto; pintarTodo(); }
+  if ((zona === 'console' || zona === 'project') && zonaEl.id) { abajoTab = zona; pintarAbajo(); }
+  document.querySelectorAll('.unity .picked').forEach(e => e.classList.remove('picked'));
+  const marcar = objeto ? document.querySelector(`.h-item[data-obj="${seleccion}"]`) : (document.contains(zonaEl) ? zonaEl : document.querySelector(`.unity [data-zone="${zona}"]`));
+  if (marcar) marcar.classList.add('picked');
+  mostrarInfo(zona);
+}
+$('unity').addEventListener('click', e => alPulsar(e.target));
+$('unity').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.zone) { e.preventDefault(); alPulsar(e.target); }
+});
+$('modo-explorar').addEventListener('click', () => ponerModo('explorar'));
+$('modo-reto').addEventListener('click', () => ponerModo('reto'));
+$('reto-reiniciar').addEventListener('click', () => ponerModo('reto'));
+
+/* ---------- Demo: el centro ---------- */
+let alto = 2;
+function pintarCentro() {
+  const y = parseFloat($('d-y').value), px = 60, suelo = 260;
+  const cy = suelo - y * px, h = alto * px, o = $('d-obj');
+  o.setAttribute('y', cy - h / 2); o.setAttribute('height', h); o.setAttribute('rx', alto === 2 ? 30 : 3);
+  $('d-centro').setAttribute('cy', cy); $('d-linea').setAttribute('d', `M46 ${cy}H180`);
+  $('d-val').textContent = y.toFixed(2);
+  const base = y - alto / 2, cm = Math.round(Math.abs(base) * 100), e = $('d-estado');
+  if (Math.abs(base) < 0.03) { e.textContent = 'Apoyado en el suelo'; e.className = 'estado ok'; }
+  else if (base > 0) { e.textContent = `Flota ${cm} cm sobre el suelo`; e.className = 'estado no'; }
+  else { e.textContent = `Hundido ${cm} cm en el suelo`; e.className = 'estado no'; }
+  $('d-regla').textContent = `Regla: Y = la mitad de la altura. Este objeto mide ${alto} m, así que se apoya con Y = ${alto / 2}.`;
+}
+function ponerObjeto(a) {
+  alto = a;
+  $('d-capsula').setAttribute('aria-pressed', a === 2); $('d-cubo').setAttribute('aria-pressed', a === 1);
+  pintarCentro();
+}
+$('d-y').addEventListener('input', pintarCentro);
+$('d-capsula').addEventListener('click', () => ponerObjeto(2));
+$('d-cubo').addEventListener('click', () => ponerObjeto(1));
+
+/* ---------- Pasos ---------- */
+const casillas = [...document.querySelectorAll('#pasos input')];
+function pintarAvance() {
+  const n = casillas.filter(c => c.checked).length;
+  $('av-pasos').textContent = `${n} de ${casillas.length}`;
+  $('m-pasos').style.width = (n / casillas.length * 100) + '%';
+}
+(function () {
+  const hechos = leer('guia-l1-pasos', []);
+  casillas.forEach(c => { c.checked = hechos.includes(c.id); c.addEventListener('change', () => { guardar('guia-l1-pasos', casillas.filter(x => x.checked).map(x => x.id)); pintarAvance(); }); });
+})();
+
+/* ---------- Demo GUID ---------- */
+let gEstado = 'inicio';
+const G1 = '2753758c…', G2 = '6ebbe9ac…';
+function arch(ruta, guid, nuevo) {
+  return `<div class="arch${nuevo ? ' nuevo' : ''}"><span>${ruta}</span><span class="g">GUID ${guid}</span></div>`;
+}
+function pintarGuid() {
+  const a = $('g-archivos'), r = $('g-ref'), t = $('g-texto');
+  $('g-borrar').hidden = gEstado !== 'copiado';
+  if (gEstado === 'inicio') {
+    a.innerHTML = arch('Assets/URP_PC.asset', G1);
+    r.className = 'ref ok'; r.textContent = `Graphics busca el GUID ${G1} → lo encuentra`;
+    t.textContent = 'El ajuste de Graphics no guarda «Assets/URP_PC». Guarda el GUID del archivo.';
+  } else if (gEstado === 'movido') {
+    a.innerHTML = arch('Assets/MiJuego/Ajustes/URP_PC.asset', G1);
+    r.className = 'ref ok'; r.textContent = `Graphics busca el GUID ${G1} → lo encuentra`;
+    t.textContent = 'Unity movió el archivo junto con su .meta. Cambió la ruta y el GUID es el mismo, así que nada se rompe. En Git aparecerá como «renamed».';
+  } else if (gEstado === 'copiado') {
+    a.innerHTML = arch('Assets/URP_PC.asset', G1) + arch('Assets/MiJuego/Ajustes/URP_PC.asset', G2, true);
+    r.className = 'ref ok'; r.textContent = `Graphics busca el GUID ${G1} → sigue usando el original`;
+    t.textContent = 'Ahora hay dos archivos distintos. La copia recibió un GUID nuevo y nadie la usa: Graphics sigue apuntando al original. Parece que funciona, y por eso es una trampa.';
+  } else {
+    a.innerHTML = arch('Assets/MiJuego/Ajustes/URP_PC.asset', G2, true);
+    r.className = 'ref no'; r.textContent = `Graphics busca el GUID ${G1} → no existe. Queda en «None» y todo se ve rosa`;
+    t.textContent = 'Al borrar el original, la referencia se queda sin destino. La copia tiene el mismo nombre, pero para Unity es otro archivo.';
+  }
+}
+$('g-mover').addEventListener('click', () => { gEstado = 'movido'; pintarGuid(); });
+$('g-copiar').addEventListener('click', () => { gEstado = 'copiado'; pintarGuid(); });
+$('g-borrar').addEventListener('click', () => { gEstado = 'borrado'; pintarGuid(); });
+$('g-reset').addEventListener('click', () => { gEstado = 'inicio'; pintarGuid(); });
+
+/* ---------- Síntomas ---------- */
+const SINTOMAS = [
+  { t: 'Todo se ve rosa (magenta)', k: 'rosa magenta pink material shader color',
+    c: 'El rosa es una alarma: Unity no puede dibujar ese material. Casi siempre es porque URP no está activo, o porque se movieron sus archivos con Unity abierto y quedó una referencia vieja en memoria.',
+    s: ['Edit › Project Settings › Graphics: arriba del todo, Default Render Pipeline debe tener URP_PC.', 'Edit › Project Settings › Quality: el nivel marcado en verde debe tener URP_PC o estar vacío.', 'Guarda la escena, cierra Unity y vuelve a abrirlo.', 'Si sigue: clic derecho sobre URP_PC › Reimport.'] },
+  { t: 'El título dice Untitled, o Git no ve mi escena', k: 'untitled asterisco escena guardar save sin titulo git no ve',
+    c: 'La escena solo existe en la memoria de Unity. Git solo ve archivos del disco, así que para él no hay nada nuevo.',
+    s: ['Sal del modo Play si estás en él.', 'File › Save As…, entra en Assets/MiJuego/Escenas y ponle nombre.', 'Comprueba que el título ya no dice Untitled ni tiene asterisco.', 'File › Save Project no sirve para esto: guarda ajustes, no escenas.'] },
+  { t: 'Hice commit pero el archivo no está en GitHub', k: 'commit push nothing to commit working tree clean github no llega falta',
+    c: 'El commit no contenía ese archivo. El mensaje de un commit es texto libre: puede decir «agrega la escena» sin que la escena esté dentro.',
+    s: ['Ejecuta git status. Si dice «nothing to commit», el archivo no existe en el disco o no ha cambiado.', 'Ejecuta git log --oneline -3 para ver cuál es de verdad el último commit.', 'Acostúmbrate a leer git status antes de cada commit.'] },
+  { t: 'Al abrir el proyecto sale «Enter Safe Mode?»', k: 'safe mode seguro compilation errors abrir proyecto',
+    c: 'Hay errores de compilación. El modo seguro te deja verlos y arreglarlos antes de importar el resto.',
+    s: ['Pulsa Enter Safe Mode (no Ignore).', 'Abre la Console y lee la ruta del primer error en rojo.', 'Si la ruta es Library/PackageCache, mira la ficha siguiente.'] },
+  { t: 'Errores CS… con ruta Library/PackageCache', k: 'cs0619 obsolete packagecache paquete package netcode version error',
+    c: 'El fallo está en un paquete, no en tu código. Lo normal es que esa versión del paquete sea anterior a tu versión de Unity.',
+    s: ['Window › Package Manager › In Project.', 'Selecciona el paquete que aparece en la ruta del error y pulsa Update.', 'Sube a Git los archivos Packages/manifest.json y Packages/packages-lock.json.'] },
+  { t: 'En GitHub no aparece «Compare & pull request», o el PR sigue abierto', k: 'pull request pr compare merge confirm github aviso amarillo rama',
+    c: 'Si no aparece el aviso, tu rama no llegó a GitHub. Si el PR sigue abierto, faltó el segundo clic.',
+    s: ['Mira qué respondió git push: ahí está el motivo si falló.', 'Para unir un PR hay dos botones seguidos: Merge pull request y después Confirm merge.', 'Un PR unido queda en morado con la palabra Merged.'] },
+  { t: 'Moví un archivo y un campo quedó en None o Missing', k: 'none missing referencia perdida mover copiar guid meta explorador',
+    c: 'Se movió o copió fuera de Unity sin su .meta. Unity le dio un GUID nuevo y lo trata como otro archivo.',
+    s: ['Vuelve a arrastrar el archivo correcto al campo que quedó vacío.', 'La próxima vez, mueve y renombra en la ventana Project.', 'Comprobación: tras moverlo, git status debe decir «renamed», no «deleted» y «new file».'] },
+  { t: 'No me deja arrastrar URP_PC al campo', k: 'arrastrar no deja campo volume profile default graphics',
+    c: 'Lo estás soltando en un campo de otro tipo. En Graphics hay dos parecidos: Default Render Pipeline y Volume › Default Profile.',
+    s: ['Sube hasta arriba del todo de la página Graphics.', 'Suéltalo en Default Render Pipeline.'] },
+  { t: 'Los objetos flotan o están medio hundidos', k: 'flota hundido altura posicion suelo y centro',
+    c: 'La posición de un objeto es la de su centro, no la de su base.',
+    s: ['Pon Position Y = la mitad de la altura del objeto.', 'Cubo de 1 m: Y = 0.5. Cápsula de 2 m: Y = 1. Pared de escala Y 2: Y = 1.'] },
+  { t: 'Errores rojos que empiezan por UnityEditor…', k: 'nullreferenceexception unityeditor sceneviewmotion error interno editor',
+    c: 'Es un fallo interno del editor, no de tu proyecto. Suele salir al moverte por la vista Scene.',
+    s: ['Pulsa Clear en la Console.', 'Si no vuelve a salir al hacer Play, olvídalo.'] },
+];
+const sinTildes = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function pintarSintomas() {
+  const q = sinTildes($('buscar-sintoma').value.trim());
+  const lista = SINTOMAS.filter(x => !q || q.split(/\s+/).every(p => sinTildes(x.t + ' ' + x.k + ' ' + x.c).includes(p)));
+  $('sintomas').innerHTML = lista.map(x => `<details${q && lista.length <= 2 ? ' open' : ''}><summary>${x.t}</summary><div class="in">
+    <div class="et">Por qué pasa</div><p>${x.c}</p><div class="et">Qué hacer</div><ol>${x.s.map(p => `<li>${p}</li>`).join('')}</ol></div></details>`).join('');
+  $('sin-resultados').hidden = lista.length > 0;
+}
+$('buscar-sintoma').addEventListener('input', pintarSintomas);
+addEventListener('claude:export', e => e.detail.setRows('#sintomas', SINTOMAS.map(x => ({ 'Síntoma': x.t, 'Por qué pasa': x.c, 'Qué hacer': x.s.join(' ') }))));
+
+/* ---------- Glosario ---------- */
+const GLOSARIO = {
+  urp: ['URP', 'Universal Render Pipeline. El sistema de Unity que dibuja el juego en pantalla; funciona bien en PC y en móviles.'],
+  escena: ['Escena (Scene)', 'Un archivo .unity con un conjunto de objetos: un nivel, un menú, una zona de pruebas.'],
+  guid: ['GUID', 'Identificador único que Unity da a cada archivo. Todas las referencias entre archivos se hacen con él.'],
+  meta: ['.meta', 'Archivo que Unity crea junto a cada archivo de Assets. Guarda su GUID y sus ajustes de importación. Se sube a Git siempre con su pareja.'],
+  commit: ['Commit', 'Una foto guardada de los cambios del proyecto en Git, con un mensaje que explica qué cambió y por qué.'],
+};
+const tip = $('tip');
+function verTip(el) {
+  const g = GLOSARIO[el.dataset.term]; if (!g) return;
+  tip.innerHTML = `<b>${g[0]}</b>${g[1]}`; tip.style.display = 'block';
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth;
+  let x = r.left + scrollX; x = Math.max(8, Math.min(x, document.documentElement.clientWidth - w - 8));
+  tip.style.left = x + 'px'; tip.style.top = (r.bottom + scrollY + 8) + 'px';
+}
+document.querySelectorAll('.term').forEach(el => {
+  el.tabIndex = 0;
+  el.addEventListener('mouseenter', () => verTip(el)); el.addEventListener('focus', () => verTip(el));
+  el.addEventListener('mouseleave', () => tip.style.display = 'none'); el.addEventListener('blur', () => tip.style.display = 'none');
+  el.addEventListener('click', e => { e.stopPropagation(); verTip(el); });
+});
+document.addEventListener('click', () => tip.style.display = 'none');
+
+/* ---------- Copiar ---------- */
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const texto = b.previousElementSibling.textContent;
+  try { await navigator.clipboard.writeText(texto); b.textContent = 'Copiado'; }
+  catch (e) { const s = getSelection(), r = document.createRange(); r.selectNodeContents(b.previousElementSibling); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selecciónalo y copia'; }
+  setTimeout(() => b.textContent = 'Copiar', 1800);
+}));
+
+pintarTodo(); pintarCentro(); pintarAvance(); pintarGuid(); pintarSintomas(); resultadoReto();
+mostrarInfo('posy'); document.querySelector('.unity [data-zone="posy"]').classList.add('picked');
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

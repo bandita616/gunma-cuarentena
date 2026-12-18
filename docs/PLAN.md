@@ -80,4 +80,5 @@ Estado: `—` pendiente · `en curso` · `hecho`.
 | N2 | Greybox del capítulo 1 | El recorrido completo, con los momentos de la escaleta en su sitio | — |
 | S1 | Sonido | Grabar con el celular (pasos, puertas, cristales), editar en Audacity, mezclar en Unity | — |
 | T1 | Pruebas con jugadores | Dar el juego a otros y observar sin ayudar | — |
+| — | Guía interactiva | Cada paso superado se convierte en una lección en `guia/` (ver `guia/README.md`) | en curso |
 | — | Diario de desarrollo | Cada semana: qué aprendiste y qué falló, en `docs/diario/` | — |
